@@ -91,9 +91,10 @@ ticketForm.addEventListener("submit", (event) => {
 searchInput.addEventListener("input", renderTicketList);
 
 clearData.addEventListener("click", () => {
+  // Limpa a base local e mantém o estado da UI sincronizado (lista vazia)
   localStorage.removeItem(STORAGE_KEY);
-  tickets = [...seedTickets];
-  selectedTicketId = tickets[0].id;
+  tickets = [];
+  selectedTicketId = null;
   saveTickets();
   showToast("Base local restaurada.");
   render();
@@ -118,6 +119,14 @@ function saveTickets() {
 }
 
 function nextId() {
+  if (!tickets || tickets.length === 0) {
+    // Se não houver tickets na memória, reiniciar a sequência baseada nos seeds
+    if (seedTickets && seedTickets.length) {
+      return Math.max(...seedTickets.map((t) => t.id)) + 1;
+    }
+    return 1001;
+  }
+
   return Math.max(...tickets.map((ticket) => ticket.id)) + 1;
 }
 
